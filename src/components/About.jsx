@@ -35,7 +35,7 @@ export default function About() {
             AI Engineer with hands-on experience in building LLM-powered applications, Retrieval-Augmented Generation (RAG) systems, and conversational AI solutions.
           </motion.p>
           <motion.p {...fadeIn("up", 0.3)} className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-4 font-light leading-relaxed">
-            I developed and deployed a multi-document RAG pipeline using LangChain, ChromaDB, and LLM APIs, alongside AI chatbot and computer vision projects.
+            I architected Ather RAG (a production conversational hybrid FAISS+BM25 retrieval assistant) and Aurelia (a multi-agent research system in LangChain), alongside computer vision and voice automation applications.
           </motion.p>
           <motion.p {...fadeIn("up", 0.4)} className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-4 font-light leading-relaxed">
             Skilled in Python, Machine Learning, NLP, and Generative AI, with a strong interest in developing scalable AI applications that solve real-world problems.

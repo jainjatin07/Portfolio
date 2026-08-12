@@ -6,28 +6,29 @@ import { BsGithub } from "react-icons/bs"
 const projects = [
   { 
     id: 1, 
-    title: "Aether — Multi-PDF RAG Pipeline", 
+    title: "Ather RAG — Conversational Hybrid RAG Assistant", 
     category: "RAG & LLM Application", 
-    description: "Deployed a publicly accessible RAG application to production (Hugging Face Spaces & Netlify). Designed a LangChain document parsing, chunking, embedding, and semantic retrieval pipeline backed by ChromaDB for multi-PDF Q&A.", 
-    features: ["Multi-PDF Chunking & Parsing", "ChromaDB Semantic Retrieval", "Context-Aware LLM Generation", "Optimized Query Latency"], 
-    tech: ["Python", "LangChain", "ChromaDB", "Hugging Face", "Flask", "Netlify"], 
+    description: "Production-oriented RAG assistant combining FAISS dense semantic search with BM25 sparse retrieval, plus cross-encoder reranking for higher answer relevance. Orchestrated retrieval-to-generation with LangGraph, input guardrails, and Groq LLMs for low-latency conversational responses.", 
+    features: ["FAISS + BM25 Hybrid Retrieval", "Cross-Encoder Reranking", "LangGraph Conversational Flow", "<1.2s Latency & 99.4% Precision"], 
+    tech: ["Python", "LangChain", "LangGraph", "FAISS", "BM25", "Cross-Encoder", "Groq", "Mistral AI"], 
+    liveUrl: "https://atherrag-one.vercel.app",
     codeUrl: "https://github.com/jainjatin07" 
   },
   { 
     id: 2, 
-    title: "Junoon — Mood-Driven AI Chatbot", 
-    category: "Conversational AI", 
-    description: "LLM-powered chatbot generating responses based on user-selected conversational moods and personalities, integrating LangChain with Mistral AI APIs.", 
-    features: ["Mood & Personality Selection", "Prompt Engineering", "Multi-turn Conversations", "Modular Architecture"], 
-    tech: ["Python", "LangChain", "Mistral AI", "HTML", "CSS", "JavaScript"], 
+    title: "Aurelia — Multi-Agent Autonomous Research System", 
+    category: "Multi-Agent AI Systems", 
+    description: "Architected a four-agent research pipeline (Search → Read → Write → Critique) in LangChain, grounding reports in live web sources via Tavily API and a self-critique loop for automated quality control.", 
+    features: ["4-Agent Autonomous Pipeline", "Live Web Search via Tavily API", "Self-Critique & Quality Control Loop", "Decoupled FastAPI + Next.js"], 
+    tech: ["Python", "FastAPI", "LangChain", "Mistral AI", "Next.js", "TypeScript", "Tavily API"], 
     codeUrl: "https://github.com/jainjatin07" 
   },
   { 
     id: 3, 
     title: "NemiVerse — AI Virtual Assistant", 
-    category: "Voice Assistant & Automation", 
-    description: "Voice-controlled virtual assistant executing natural-language commands for web navigation, system control, and productivity automation.", 
-    features: ["Speech Recognition", "Command Processing", "Web Navigation", "Productivity Workflows"], 
+    category: "Voice Assistant & System Automation", 
+    description: "Python-based AI virtual assistant featuring voice interaction, natural-language command processing, and automated web navigation, media control, application operations, and system-level tasks.", 
+    features: ["Speech Recognition & TTS", "Hands-free System Control", "Modular Command Architecture", "Custom GUI Interface"], 
     tech: ["Python", "NLP", "Speech Recognition", "PyTorch"], 
     codeUrl: "https://github.com/jainjatin07" 
   },
@@ -35,10 +36,10 @@ const projects = [
     id: 4, 
     title: "Junovision — Intelligent Attendance System", 
     category: "Computer Vision (Lead Developer)", 
-    description: "Facial-recognition attendance system that automated student identification, attendance logging, and report generation from classroom images.", 
+    description: "Facial-recognition attendance system automating student identification, attendance logging, and report generation from classroom images using OpenCV and Dlib.", 
     features: ["Face Detection & Feature Extraction", "Student Identification", "Automated Attendance Logs", "Report Generation"], 
     tech: ["Python", "OpenCV", "Dlib", "Flask", "MySQL"], 
-    codeUrl: "https://github.com/jainjatin07" 
+    codeUrl: "https://github.com/jainjatin07/Junovision" 
   }
 ]
 

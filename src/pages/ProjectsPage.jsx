@@ -5,9 +5,9 @@ export default function ProjectsPage() {
   return (
     <div className="mt-24">
       <SEOHead
-        title="Projects by Jatin Jain | Multi-PDF RAG Pipeline, AI Chatbot & Virtual Assistant"
-        description="Explore projects by Jatin Jain — Aether Multi-PDF RAG Pipeline, Junoon Mood-Driven AI Chatbot, NemiVerse AI Virtual Assistant, Junovision Facial Recognition Attendance System."
-        keywords="Jatin Jain projects, Aether RAG Pipeline, Junoon AI Chatbot, NemiVerse Virtual Assistant, Junovision Attendance System, LangChain Projects, Python AI Projects"
+        title="Projects by Jatin Jain | Ather RAG, Aurelia Multi-Agent System & AI Assistants"
+        description="Explore AI engineering projects by Jatin Jain — Ather Conversational Hybrid RAG Assistant, Aurelia Multi-Agent Research System, NemiVerse Voice Assistant, Junovision Facial Recognition Attendance System."
+        keywords="Jatin Jain projects, Ather RAG Assistant, Aurelia Multi-Agent System, NemiVerse Virtual Assistant, Junovision Attendance System, LangGraph Projects, Python AI Projects"
         canonicalPath="/projects"
       />
       <Projects />
