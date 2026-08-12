@@ -11,7 +11,10 @@ DATA_PATH = "data"
 
 VECTORSTORE_PATH = "vectorstore"
 
+NO_CHUNKING_VECTORSTORE_PATH = "vectorstore_no_chunking"
+
 BM25_PATH = "bm25_store"
+
 
 # ===========================
 # Embeddings
@@ -40,6 +43,9 @@ TEMPERATURE = 0.0
 TOP_K = 30
 
 FINAL_K = 20
+
+NO_CHUNKING_TOP_K = 5
+
 
 # ===========================
 # Chunking
