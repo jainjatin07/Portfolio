@@ -12,10 +12,11 @@ import {
   TbTrash, 
   TbX, 
   TbSparkles,
-  TbExternalLink
+  TbExternalLink,
+  TbArrowUpRight
 } from "react-icons/tb"
 
-// Production quick prompt chips
+// Production sketchy quick prompt chips
 const QUICK_PROMPTS = [
   "📄 Summarize Jatin's full resume & background",
   "🛠️ What are Jatin's core AI/LLM & RAG skills?",
@@ -83,30 +84,34 @@ function FormatInline({ text }) {
       const label = match[1]
       const url = match[2]
       elements.push(
-        <a
+        <motion.a
           key={`md-link-${count}`}
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1 my-0.5 rounded-lg bg-black text-white hover:bg-white hover:text-black border-2 border-black text-xs font-medium transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] cursor-pointer group"
+          whileHover={{ scale: 1.03, x: -1, y: -1 }}
+          whileTap={{ scale: 0.97 }}
+          className="inline-flex items-center gap-1.5 px-3 py-1 my-1 rounded-lg bg-black text-white hover:bg-white hover:text-black border-2 border-black text-xs font-semibold transition-all shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] cursor-pointer group shrink-0"
         >
           <span>{label}</span>
           <TbExternalLink size={13} className="text-white group-hover:text-black transition-colors shrink-0" />
-        </a>
+        </motion.a>
       )
     } else if (match[3]) {
       const url = match[3]
       elements.push(
-        <a
+        <motion.a
           key={`raw-link-${count}`}
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-3 py-1 my-0.5 rounded-lg bg-black text-white hover:bg-white hover:text-black border-2 border-black text-xs font-medium transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] cursor-pointer group"
+          whileHover={{ scale: 1.03, x: -1, y: -1 }}
+          whileTap={{ scale: 0.97 }}
+          className="inline-flex items-center gap-1.5 px-3 py-1 my-1 rounded-lg bg-black text-white hover:bg-white hover:text-black border-2 border-black text-xs font-semibold transition-all shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] cursor-pointer group shrink-0"
         >
-          <span className="truncate max-w-[220px] sm:max-w-[300px]">View Document</span>
-          <TbExternalLink size={13} className="text-white group-hover:text-black transition-colors shrink-0" />
-        </a>
+          <span className="truncate max-w-[200px] sm:max-w-[280px]">View Link</span>
+          <TbArrowUpRight size={13} className="text-white group-hover:text-black transition-colors shrink-0" />
+        </motion.a>
       )
     }
 
@@ -153,7 +158,7 @@ function FormattedMessage({ content }) {
         // Heading 3 (### Sub-Category)
         if (trimmed.startsWith("### ")) {
           return (
-            <h3 key={idx} className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-zinc-800 mt-2.5 mb-1 flex items-center gap-1.5">
+            <h3 key={idx} className="text-xs sm:text-sm font-bold uppercase tracking-wider text-zinc-900 mt-3 mb-1 flex items-center gap-1.5">
               <FormatInline text={trimmed.slice(4)} />
             </h3>
           )
@@ -176,7 +181,7 @@ function FormattedMessage({ content }) {
         if (numMatch) {
           return (
             <div key={idx} className="flex items-start gap-2.5 ml-0.5 my-1.5">
-              <span className="w-5 h-5 rounded-md bg-black text-white text-[11px] font-semibold flex items-center justify-center border border-black shrink-0 mt-0.5 font-mono shadow-[1px_1px_0px_0px_rgba(0,0,0,1)]">
+              <span className="w-5 h-5 rounded-md bg-black text-white text-[11px] font-bold flex items-center justify-center border-2 border-black shrink-0 mt-0.5 font-mono shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)]">
                 {numMatch[1]}
               </span>
               <div className="flex-1 pt-0.5">
@@ -437,85 +442,107 @@ export default function AIAssistantModal({ isOpen, onClose }) {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/60 backdrop-blur-md overflow-hidden font-sora"
+        className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-md overflow-hidden font-sora"
         onClick={onClose}
       >
         <motion.div
-          initial={{ scale: 0.95, opacity: 0, y: 15 }}
+          initial={{ scale: 0.9, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.95, opacity: 0, y: 15 }}
-          transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="relative w-full max-w-3xl h-[85vh] max-h-[750px] bg-white text-black rounded-2xl border-2 border-black shadow-[8px_8px_0px_0px_rgba(0,0,0,1)] overflow-hidden flex flex-col"
+          exit={{ scale: 0.9, opacity: 0, y: 20 }}
+          transition={{ type: "spring", damping: 25, stiffness: 300 }}
+          className="relative w-full max-w-3xl h-[88vh] max-h-[780px] bg-white text-black rounded-3xl border-3 border-black shadow-[10px_10px_0px_0px_rgba(0,0,0,1)] overflow-hidden flex flex-col"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Header (Minimal & Sketchy) */}
-          <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-black bg-white shrink-0">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-black text-white flex items-center justify-center border-2 border-black shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]">
-                <TbRobot size={18} />
-              </div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base sm:text-lg font-bold text-black leading-none">
-                  Jatin AI
-                </h2>
-                <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-black text-white uppercase tracking-wider">
-                  AI Assistant
-                </span>
+          {/* Sketchy Header */}
+          <div className="flex items-center justify-between px-5 py-4 border-b-3 border-black bg-white shrink-0">
+            <div className="flex items-center gap-3">
+              <motion.div 
+                whileHover={{ rotate: 12, scale: 1.05 }}
+                className="w-10 h-10 rounded-xl bg-black text-white flex items-center justify-center border-2 border-black shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+              >
+                <TbRobot size={22} />
+              </motion.div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-extrabold text-black leading-none tracking-tight">
+                    JATIN AI
+                  </h2>
+                  <span className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-black text-white border border-black shadow-[1px_1px_0px_0px_rgba(0,0,0,1)] font-mono">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                    RAG LIVE
+                  </span>
+                </div>
+                <p className="text-[11px] font-semibold text-zinc-500 mt-0.5">
+                  Production Executive AI Representative
+                </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
               {messages.length > 0 && (
-                <button
+                <motion.button
+                  whileHover={{ scale: 1.05, x: -1, y: -1 }}
+                  whileTap={{ scale: 0.95 }}
                   onClick={clearChat}
-                  className="p-1.5 rounded-lg text-black hover:bg-black hover:text-white border-2 border-transparent hover:border-black transition-all"
-                  title="Clear Chat"
+                  className="p-2 rounded-xl text-black hover:bg-black hover:text-white border-2 border-black transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] cursor-pointer"
+                  title="Clear Conversation"
                 >
                   <TbTrash size={18} />
-                </button>
+                </motion.button>
               )}
-              <button
+              <motion.button
+                whileHover={{ scale: 1.05, x: -1, y: -1 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={onClose}
-                className="p-1.5 rounded-lg text-black hover:bg-black hover:text-white border-2 border-transparent hover:border-black transition-all"
-                title="Close"
+                className="p-2 rounded-xl text-black hover:bg-black hover:text-white border-2 border-black transition-all shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] cursor-pointer"
+                title="Close Modal"
               >
                 <TbX size={20} />
-              </button>
+              </motion.button>
             </div>
           </div>
 
           {/* Chat Body Container */}
           <div
             ref={chatContainerRef}
-            className="flex-1 p-5 sm:p-6 overflow-y-auto space-y-5 bg-[#fafafa] scrollbar-hide"
+            className="flex-1 p-4 sm:p-6 overflow-y-auto space-y-6 bg-[#fcfcfc] scrollbar-thin scrollbar-thumb-black"
           >
             {/* Empty State / Welcome Screen */}
             {messages.length === 0 && (
               <motion.div
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 15 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="h-full min-h-[350px] flex flex-col items-center justify-center text-center p-4"
+                transition={{ duration: 0.3 }}
+                className="h-full min-h-[380px] flex flex-col items-center justify-center text-center p-4"
               >
-                <div className="w-14 h-14 rounded-2xl bg-black text-white border-2 border-black shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center mb-5">
-                  <TbSparkles size={28} />
-                </div>
+                <motion.div 
+                  whileHover={{ rotate: [0, -10, 10, 0], scale: 1.05 }}
+                  className="w-16 h-16 rounded-2xl bg-black text-white border-3 border-black shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] flex items-center justify-center mb-6 cursor-pointer"
+                >
+                  <TbSparkles size={32} />
+                </motion.div>
 
-                <h2 className="text-2xl sm:text-3xl font-light text-black tracking-tight max-w-md">
-                  What would you like to ask about <span className="font-medium underline decoration-2 underline-offset-4">Jatin?</span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-black tracking-tight max-w-md">
+                  What would you like to know about <span className="underline decoration-wavy decoration-black underline-offset-6">Jatin Jain?</span>
                 </h2>
+                <p className="text-xs sm:text-sm text-zinc-600 mt-2 max-w-md font-medium">
+                  Ask anything about Jatin's technical skills, RAG architecture projects, academic marks, certificates, or direct contact links.
+                </p>
 
-                {/* Quick Prompts Chips */}
-                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg w-full">
+                {/* Production Sketchy Quick Prompts Chips */}
+                <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl w-full">
                   {QUICK_PROMPTS.map((promptText, idx) => (
-                    <button
+                    <motion.button
                       key={idx}
                       onClick={() => handleSendMessage(promptText)}
                       disabled={isThinking}
-                      className="p-3 text-left rounded-xl bg-white text-black border-2 border-black text-xs font-medium shadow-[3px_3px_0px_0px_rgba(0,0,0,1)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all flex items-center justify-between group cursor-pointer"
+                      whileHover={{ scale: 1.02, x: -2, y: -2 }}
+                      whileTap={{ scale: 0.98 }}
+                      className="p-3.5 text-left rounded-2xl bg-white text-black border-2 border-black text-xs font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:bg-black hover:text-white transition-all flex items-center justify-between group cursor-pointer"
                     >
-                      <span>{promptText}</span>
-                      <TbSparkles size={14} className="text-zinc-400 group-hover:text-black transition-colors shrink-0" />
-                    </button>
+                      <span className="leading-snug pr-2">{promptText}</span>
+                      <TbSparkles size={16} className="text-black group-hover:text-white transition-colors shrink-0" />
+                    </motion.button>
                   ))}
                 </div>
               </motion.div>
@@ -528,22 +555,22 @@ export default function AIAssistantModal({ isOpen, onClose }) {
               return (
                 <motion.div
                   key={msg.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.2 }}
+                  initial={{ opacity: 0, y: 12, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.25, ease: "easeOut" }}
                   className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
                 >
                   <div
-                    className={`max-w-[88%] sm:max-w-[80%] rounded-2xl p-4 sm:p-5 border-2 border-black ${
+                    className={`max-w-[90%] sm:max-w-[82%] rounded-2xl p-4 sm:p-5 border-2 border-black ${
                       isUser
-                        ? "bg-black text-white rounded-tr-none shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
-                        : "bg-white text-black rounded-tl-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                        ? "bg-black text-white rounded-tr-none shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
+                        : "bg-white text-black rounded-tl-none shadow-[5px_5px_0px_0px_rgba(0,0,0,1)]"
                     }`}
                   >
                     {/* Message Content */}
-                    <div className="text-xs sm:text-sm leading-relaxed font-normal">
+                    <div className="text-xs sm:text-sm leading-relaxed font-medium">
                       {isUser ? (
-                        <div className="whitespace-pre-wrap text-white">{msg.content}</div>
+                        <div className="whitespace-pre-wrap text-white font-semibold">{msg.content}</div>
                       ) : (
                         <FormattedMessage content={msg.content} />
                       )}
@@ -551,29 +578,46 @@ export default function AIAssistantModal({ isOpen, onClose }) {
 
                     {/* Footer Actions for Assistant */}
                     {!isUser && (
-                      <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-black/10 text-black">
-                        <button
-                          onClick={() => speakMessage(msg.id, msg.content)}
-                          className={`p-1 rounded hover:bg-black hover:text-white transition-colors ${
-                            activeSpeechId === msg.id ? "bg-black text-white animate-pulse" : ""
-                          }`}
-                          title="Read out loud"
-                        >
-                          {activeSpeechId === msg.id ? <TbVolume size={16} /> : <TbVolumeOff size={16} />}
-                        </button>
-                        <button
-                          onClick={() => handleCopy(msg.id, msg.content)}
-                          className="p-1 rounded hover:bg-black hover:text-white transition-colors"
-                          title="Copy message"
-                        >
-                          {copiedId === msg.id ? <TbCheck size={16} /> : <TbCopy size={16} />}
-                        </button>
+                      <div className="flex items-center justify-between mt-4 pt-2.5 border-t-2 border-black/10 text-black">
+                        <span className="text-[10px] font-mono font-bold uppercase text-zinc-400 tracking-wider">
+                          Verified RAG Answer
+                        </span>
+
+                        <div className="flex items-center gap-2">
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            onClick={() => speakMessage(msg.id, msg.content)}
+                            className={`p-1.5 rounded-lg border border-black hover:bg-black hover:text-white transition-colors ${
+                              activeSpeechId === msg.id ? "bg-black text-white animate-pulse" : "bg-white"
+                            }`}
+                            title="Read out loud"
+                          >
+                            {activeSpeechId === msg.id ? <TbVolume size={15} /> : <TbVolumeOff size={15} />}
+                          </motion.button>
+                          <motion.button
+                            whileHover={{ scale: 1.1 }}
+                            whileTap={{ scale: 0.9 }}
+                            onClick={() => handleCopy(msg.id, msg.content)}
+                            className="p-1.5 rounded-lg border border-black bg-white hover:bg-black hover:text-white transition-colors flex items-center gap-1"
+                            title="Copy message"
+                          >
+                            {copiedId === msg.id ? (
+                              <>
+                                <TbCheck size={15} className="text-emerald-500" />
+                                <span className="text-[10px] font-bold text-emerald-600">Copied!</span>
+                              </>
+                            ) : (
+                              <TbCopy size={15} />
+                            )}
+                          </motion.button>
+                        </div>
                       </div>
                     )}
                   </div>
 
                   {isUser && (
-                    <span className="text-[10px] text-zinc-500 mt-1 px-1 font-mono">{msg.timestamp}</span>
+                    <span className="text-[10px] text-zinc-500 mt-1 px-1 font-mono font-semibold">{msg.timestamp}</span>
                   )}
                 </motion.div>
               )
@@ -582,24 +626,30 @@ export default function AIAssistantModal({ isOpen, onClose }) {
             {/* Sketchy Loading Indicator */}
             {isThinking && (
               <motion.div
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="flex items-center gap-3 p-3.5 rounded-xl bg-white border-2 border-black max-w-xs shadow-[3px_3px_0px_0px_rgba(0,0,0,1)]"
+                initial={{ opacity: 0, y: 8, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 8, scale: 0.95 }}
+                className="flex items-center gap-3 p-4 rounded-2xl bg-white border-2 border-black max-w-xs shadow-[4px_4px_0px_0px_rgba(0,0,0,1)]"
               >
-                <TbRobot className="animate-spin text-black" size={20} />
-                <span className="text-xs font-semibold text-black tracking-wide">Analyzing & thinking...</span>
+                <div className="w-7 h-7 rounded-lg bg-black text-white flex items-center justify-center shrink-0 border border-black shadow-[1.5px_1.5px_0px_0px_rgba(0,0,0,1)]">
+                  <TbRobot className="animate-spin text-white" size={16} />
+                </div>
+                <div className="flex flex-col">
+                  <span className="text-xs font-extrabold text-black tracking-wide">AI Engine Thinking...</span>
+                  <span className="text-[10px] font-mono text-zinc-500">Searching FAISS Vector Base</span>
+                </div>
               </motion.div>
             )}
           </div>
 
-          {/* Floating Prompt Bar (Bottom Sketchy Style) */}
-          <div className="p-4 sm:p-5 bg-white border-t-2 border-black shrink-0">
+          {/* Floating Sketchy Prompt Bar */}
+          <div className="p-4 sm:p-5 bg-white border-t-3 border-black shrink-0">
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 handleSendMessage()
               }}
-              className="relative max-w-2xl mx-auto flex items-center gap-2 bg-white border-2 border-black rounded-2xl p-2 pl-4 shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] focus-within:shadow-[6px_6px_0px_0px_rgba(0,0,0,1)] transition-all"
+              className="relative max-w-2xl mx-auto flex items-center gap-2 bg-white border-2 border-black rounded-2xl p-2 pl-4 shadow-[5px_5px_0px_0px_rgba(0,0,0,1)] focus-within:shadow-[7px_7px_0px_0px_rgba(0,0,0,1)] focus-within:-translate-y-0.5 transition-all"
             >
               {/* Text Input */}
               <input
@@ -608,31 +658,35 @@ export default function AIAssistantModal({ isOpen, onClose }) {
                 onChange={(e) => setInputValue(e.target.value)}
                 placeholder={isListening ? "Listening to your voice..." : "Ask Jatin's AI anything..."}
                 disabled={isThinking}
-                className="flex-1 bg-transparent text-xs sm:text-sm text-black placeholder-zinc-400 focus:outline-none"
+                className="flex-1 bg-transparent text-xs sm:text-sm text-black placeholder-zinc-400 font-semibold focus:outline-none"
               />
 
               {/* Voice Button */}
-              <button
+              <motion.button
                 type="button"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 onClick={toggleListening}
-                className={`p-2.5 rounded-xl border-2 border-black transition-all shrink-0 ${
+                className={`p-2.5 rounded-xl border-2 border-black transition-all shrink-0 cursor-pointer ${
                   isListening
-                    ? "bg-red-500 text-white animate-pulse"
-                    : "bg-white text-black hover:bg-black hover:text-white"
+                    ? "bg-red-500 text-white animate-pulse shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                    : "bg-white text-black hover:bg-black hover:text-white shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
                 }`}
                 title={isListening ? "Listening... Click to stop" : "Voice Input"}
               >
                 {isListening ? <TbMicrophoneOff size={18} /> : <TbMicrophone size={18} />}
-              </button>
+              </motion.button>
 
               {/* Send Button */}
-              <button
+              <motion.button
                 type="submit"
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
                 disabled={!inputValue.trim() || isThinking}
-                className="p-2.5 bg-black text-white rounded-xl border-2 border-black disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white hover:text-black transition-all shrink-0 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)]"
+                className="p-2.5 bg-black text-white rounded-xl border-2 border-black disabled:opacity-30 disabled:cursor-not-allowed hover:bg-white hover:text-black transition-all shrink-0 shadow-[2px_2px_0px_0px_rgba(0,0,0,1)] cursor-pointer"
               >
                 <TbSend size={18} />
-              </button>
+              </motion.button>
             </form>
           </div>
         </motion.div>
