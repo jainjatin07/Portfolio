@@ -15,12 +15,14 @@ import {
   TbExternalLink
 } from "react-icons/tb"
 
-// Sample prompt chips
+// Production quick prompt chips
 const QUICK_PROMPTS = [
-  "📄 Summarize Jatin's resume & background",
-  "🛠️ What are Jatin's core AI/LLM skills?",
-  "🚀 Tell me about Jatin's RAG projects",
-  "📬 How can I contact Jatin?",
+  "📄 Summarize Jatin's full resume & background",
+  "🛠️ What are Jatin's core AI/LLM & RAG skills?",
+  "📜 Show Jatin's certifications with verification links",
+  "🎓 Show Jatin's academic record & marks",
+  "💼 Tell me about Jatin's Provisioning Tech internship",
+  "📬 How can I contact or connect with Jatin?",
 ]
 
 // Knowledge base for instant client-side RAG fallback

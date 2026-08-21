@@ -26,7 +26,8 @@ TEMPERATURE = 0.0
 # RETRIEVAL
 # ============================================================
 
-TOP_K = 6
+# Retrieve top 10 most relevant chunks for full detail.
+TOP_K = 10
 
 
 # ============================================================
@@ -35,14 +36,15 @@ TOP_K = 6
 
 CHUNK_SIZE = 1500
 
-CHUNK_OVERLAP = 200
+CHUNK_OVERLAP = 250
 
 
 # ============================================================
 # CONTEXT
 # ============================================================
 
-MAX_CONTEXT_CHARS = 20000
+# Rich context window for comprehensive detailed responses.
+MAX_CONTEXT_CHARS = 30000
 
 
 # ============================================================
