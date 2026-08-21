@@ -5,12 +5,159 @@ import { TbX, TbRefresh, TbArrowBackUp, TbTrophy, TbRobot } from "react-icons/tb
 import { FaChess } from "react-icons/fa6";
 
 const PIECE_VALUES = {
-  p: 10,
-  n: 30,
-  b: 30,
-  r: 50,
-  q: 90,
-  k: 1000,
+  p: 100,
+  n: 320,
+  b: 330,
+  r: 500,
+  q: 900,
+  k: 20000,
+};
+
+// Piece-Square Positional Tables (PST) for positional evaluation
+const PAWN_PST = [
+    0,  0,  0,  0,  0,  0,  0,  0,
+   50, 50, 50, 50, 50, 50, 50, 50,
+   10, 10, 20, 30, 30, 20, 10, 10,
+    5,  5, 10, 25, 25, 10,  5,  5,
+    0,  0,  0, 20, 20,  0,  0,  0,
+    5, -5,-10,  0,  0,-10, -5,  5,
+    5, 10, 10,-20,-20, 10, 10,  5,
+    0,  0,  0,  0,  0,  0,  0,  0
+];
+
+const KNIGHT_PST = [
+  -50,-40,-30,-30,-30,-30,-40,-50,
+  -40,-20,  0,  0,  0,  0,-20,-40,
+  -30,  0, 10, 15, 15, 10,  0,-30,
+  -30,  5, 15, 20, 20, 15,  5,-30,
+  -30,  0, 15, 20, 20, 15,  0,-30,
+  -30,  5, 10, 15, 15, 10,  5,-30,
+  -40,-20,  0,  5,  5,  0,-20,-40,
+  -50,-40,-30,-30,-30,-30,-40,-50,
+];
+
+const BISHOP_PST = [
+  -20,-10,-10,-10,-10,-10,-10,-20,
+  -10,  0,  0,  0,  0,  0,  0,-10,
+  -10,  0,  5, 10, 10,  5,  0,-10,
+  -10,  5,  5, 10, 10,  5,  5,-10,
+  -10,  0, 10, 10, 10, 10,  0,-10,
+  -10, 10, 10, 10, 10, 10, 10,-10,
+  -10,  5,  0,  0,  0,  0,  5,-10,
+  -20,-10,-10,-10,-10,-10,-10,-20,
+];
+
+const ROOK_PST = [
+    0,  0,  0,  0,  0,  0,  0,  0,
+    5, 10, 10, 10, 10, 10, 10,  5,
+   -5,  0,  0,  0,  0,  0,  0, -5,
+   -5,  0,  0,  0,  0,  0,  0, -5,
+   -5,  0,  0,  0,  0,  0,  0, -5,
+   -5,  0,  0,  0,  0,  0,  0, -5,
+   -5,  0,  0,  0,  0,  0,  0, -5,
+    0,  0,  0,  5,  5,  0,  0,  0
+];
+
+const QUEEN_PST = [
+  -20,-10,-10, -5, -5,-10,-10,-20,
+  -10,  0,  0,  0,  0,  0,  0,-10,
+  -10,  0,  5,  5,  5,  5,  0,-10,
+   -5,  0,  5,  5,  5,  5,  0, -5,
+    0,  0,  5,  5,  5,  5,  0, -5,
+  -10,  5,  5,  5,  5,  5,  0,-10,
+  -10,  0,  5,  0,  0,  0,  0,-10,
+  -20,-10,-10, -5, -5,-10,-10,-20
+];
+
+const KING_PST = [
+  -30,-40,-40,-50,-50,-40,-40,-30,
+  -30,-40,-40,-50,-50,-40,-40,-30,
+  -30,-40,-40,-50,-50,-40,-40,-30,
+  -30,-40,-40,-50,-50,-40,-40,-30,
+  -20,-30,-30,-40,-40,-30,-30,-20,
+  -10,-20,-20,-20,-20,-20,-20,-10,
+   20, 20,  0,  0,  0,  0, 20, 20,
+   20, 30, 10,  0,  0, 10, 30, 20
+];
+
+// Positional & Material Evaluation for Black (+) vs White (-)
+const evaluateBoard = (chessObj) => {
+  if (chessObj.inCheckmate()) {
+    return chessObj.turn() === "w" ? 99999 : -99999;
+  }
+  if (chessObj.inDraw()) {
+    return 0;
+  }
+
+  let total = 0;
+  const board = chessObj.board();
+
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const p = board[r][c];
+      if (p) {
+        const type = p.type;
+        const val = PIECE_VALUES[type] || 0;
+        const sqIdx = r * 8 + c;
+        let pst = 0;
+
+        const idx = p.color === "b" ? sqIdx : 63 - sqIdx;
+
+        if (type === "p") pst = PAWN_PST[idx];
+        else if (type === "n") pst = KNIGHT_PST[idx];
+        else if (type === "b") pst = BISHOP_PST[idx];
+        else if (type === "r") pst = ROOK_PST[idx];
+        else if (type === "q") pst = QUEEN_PST[idx];
+        else if (type === "k") pst = KING_PST[idx];
+
+        const itemVal = val + pst;
+        if (p.color === "b") {
+          total += itemVal;
+        } else {
+          total -= itemVal;
+        }
+      }
+    }
+  }
+
+  return total;
+};
+
+// Alpha-Beta Minimax Engine for Grandmaster AI Search
+const minimaxAlphaBeta = (chessObj, depth, alpha, beta, isMaximizing) => {
+  if (depth === 0 || chessObj.isGameOver()) {
+    return evaluateBoard(chessObj);
+  }
+
+  const moves = chessObj.moves({ verbose: true });
+  // Move ordering: evaluate captures first to speed up alpha-beta pruning
+  moves.sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
+
+  if (isMaximizing) {
+    let maxEval = -Infinity;
+    for (const move of moves) {
+      chessObj.move(move);
+      const evalVal = minimaxAlphaBeta(chessObj, depth - 1, alpha, beta, false);
+      chessObj.undo();
+
+      maxEval = Math.max(maxEval, evalVal);
+      alpha = Math.max(alpha, evalVal);
+      if (beta <= alpha) break;
+    }
+    return maxEval;
+  } else {
+    let minEval = Infinity;
+    for (const move of moves) {
+      chessObj.move(move);
+      const evalVal = minimaxAlphaBeta(chessObj, depth - 1, alpha, beta, true);
+      chessObj.undo();
+
+      minEval = Math.min(minEval, evalVal);
+      beta = Math.min(beta, evalVal);
+      if (beta <= alpha) break;
+    }
+    return minEval;
+  }
 };
 
 const CHESS_PIECES = {
@@ -83,7 +230,7 @@ export default function ChessModal({ isOpen, onClose }) {
   const [gameHistory, setGameHistory] = useState([]);
   const [botDialogue, setBotDialogue] = useState(BOT_DIALOGUES.start);
   const [isThinking, setIsThinking] = useState(false);
-  const [difficulty, setDifficulty] = useState("medium");
+  const [difficulty, setDifficulty] = useState("hard");
   const [gameStatus, setGameStatus] = useState("in_progress");
   const [capturedByBot, setCapturedByBot] = useState([]);
   const [capturedByUser, setCapturedByUser] = useState([]);
@@ -113,23 +260,6 @@ export default function ChessModal({ isOpen, onClose }) {
     }
   }, [isOpen, resetGame]);
 
-  // Board evaluation for Bot (Black)
-  const evaluateBoard = (chessObj) => {
-    let total = 0;
-    const board = chessObj.board();
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        const p = board[r][c];
-        if (p) {
-          const val = PIECE_VALUES[p.type] || 0;
-          if (p.color === "b") total += val;
-          else total -= val;
-        }
-      }
-    }
-    return total;
-  };
-
   // Synchronize pieces state with move result
   const syncPiecesOnMove = (moveResult) => {
     setPieces((prevPieces) => {
@@ -150,7 +280,7 @@ export default function ChessModal({ isOpen, onClose }) {
     });
   };
 
-  // Bot Turn Logic with Realistic Counter-Attack Delay
+  // Bot Turn Logic with Grandmaster Alpha-Beta Minimax Engine
   const triggerBotMove = useCallback((currentGame, diff) => {
     if (currentGame.isGameOver()) {
       setIsThinking(false);
@@ -166,22 +296,32 @@ export default function ChessModal({ isOpen, onClose }) {
     let chosenMove = possibleMoves[0];
 
     if (diff === "easy") {
-      chosenMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+      const captures = possibleMoves.filter((m) => m.captured);
+      if (captures.length > 0 && Math.random() > 0.5) {
+        chosenMove = captures[Math.floor(Math.random() * captures.length)];
+      } else {
+        chosenMove = possibleMoves[Math.floor(Math.random() * possibleMoves.length)];
+      }
     } else {
+      // Medium = Depth 2, Hard = Depth 3 Minimax with Alpha-Beta Pruning & PST
+      const depthLevel = diff === "hard" ? 3 : 2;
       let bestVal = -Infinity;
-      const shuffled = [...possibleMoves].sort(() => Math.random() - 0.5);
+      let alpha = -Infinity;
+      let beta = Infinity;
 
-      for (const m of shuffled) {
+      // Sort moves (captures evaluated first to optimize alpha-beta pruning)
+      const moves = [...possibleMoves].sort((a, b) => (b.captured ? 10 : 0) - (a.captured ? 10 : 0));
+
+      for (const m of moves) {
         currentGame.move(m);
-        let val = evaluateBoard(currentGame);
-        if (currentGame.isCheckmate()) val += 10000;
-        if (currentGame.inCheck()) val += 25;
+        const val = minimaxAlphaBeta(currentGame, depthLevel - 1, alpha, beta, false);
         currentGame.undo();
 
         if (val > bestVal) {
           bestVal = val;
           chosenMove = m;
         }
+        alpha = Math.max(alpha, val);
       }
     }
 
