@@ -38,8 +38,8 @@ const RESUME_KNOWLEDGE = [
     content: "Selected Projects by Jatin Jain:\n1. Personal AI Assistant with LangGraph & RAG: Built a conversational agent with document loading (PyMuPDFLoader), FAISS vector store persistence, dynamic query classification (Personal vs General), and Whisper voice-to-text integration.\n2. Interactive 3D Chess AI: Playable Chess AI embedded into portfolio using React-Three-Fiber and custom tactical evaluation algorithms.\n3. LLM Document Intelligence Pipeline: Efficient PDF document chunking and vector retrieval with HuggingFace MiniLM embeddings."
   },
   {
-    keywords: ["contact", "email", "linkedin", "github", "hire", "reach", "location", "social"],
-    content: "You can get in touch with Jatin Jain via:\n• Email: jainjatin386@gmail.com\n• LinkedIn: https://www.linkedin.com/in/jainjatin07/\n• GitHub: https://github.com/jainjatin07\n• Instagram: @jain_jatin_07"
+    keywords: ["contact", "email", "linkedin", "github", "hire", "reach", "location", "social", "phone", "whatsapp"],
+    content: "You can get in touch with Jatin Jain via:\n• Email: jainjatin386@gmail.com\n• LinkedIn: https://www.linkedin.com/in/jainjatin07/\n• GitHub: https://github.com/jainjatin07\n• Phone/WhatsApp: +91 7466804158 (WhatsApp: https://wa.me/917466804158)"
   },
   {
     keywords: ["education", "college", "degree", "university", "btech", "study"],
@@ -292,22 +292,39 @@ export default function AIAssistantModal({ isOpen, onClose }) {
 
   // Local RAG Classifier & Knowledge Retrieval Engine Fallback
   const processQueryLocal = (queryText) => {
-    const qLower = queryText.toLowerCase()
+    // Strip leading emojis and whitespace
+    const cleanText = queryText.replace(/^[^\w\s]+/, "").trim()
+    const qLower = cleanText.toLowerCase()
     
     // Classify: Personal vs General
-    const personalKeywords = ["jatin", "resume", "skill", "project", "contact", "email", "experience", "education", "who", "background", "hire", "rag", "portfolio"]
+    const personalKeywords = ["jatin", "resume", "skill", "project", "contact", "email", "phone", "whatsapp", "experience", "education", "who", "background", "hire", "rag", "portfolio"]
     const isPersonal = personalKeywords.some(kw => qLower.includes(kw))
     
     if (isPersonal) {
-      const matchedItem = RESUME_KNOWLEDGE.find(item => 
-        item.keywords.some(kw => qLower.includes(kw))
-      )
-      if (matchedItem) {
+      let bestMatch = null
+      let maxScore = 0
+
+      RESUME_KNOWLEDGE.forEach(item => {
+        let score = 0
+        item.keywords.forEach(kw => {
+          if (qLower.includes(kw)) {
+            // Specific intent keywords get higher weight than generic "jatin"/"resume"
+            score += (kw === "jatin" || kw === "resume") ? 1 : 3
+          }
+        })
+        if (score > maxScore) {
+          maxScore = score
+          bestMatch = item
+        }
+      })
+
+      if (bestMatch && maxScore > 0) {
         return {
           queryType: "PERSONAL",
-          content: matchedItem.content
+          content: bestMatch.content
         }
       }
+
       return {
         queryType: "PERSONAL",
         content: "I searched Jatin's resume and documents. Jatin Jain is an AI Engineer specializing in LLMs, RAG systems (LangChain, LangGraph, FAISS), Python, and PyTorch. For specific inquiries, feel free to contact him at jainjatin386@gmail.com!"
