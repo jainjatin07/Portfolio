@@ -6,7 +6,7 @@ from config import VECTORSTORE_PATH
 
 
 print("\n==============================================")
-print("Building Whole-Document Portfolio Index")
+print("Building Master Portfolio FAISS Index")
 print("==============================================")
 
 
@@ -17,6 +17,13 @@ documents = loader.load_documents()
 print(
     f"Loaded documents/pages: "
     f"{len(documents)}"
+)
+
+chunks = loader.split_documents(documents)
+
+print(
+    f"Split into chunks: "
+    f"{len(chunks)}"
 )
 
 
@@ -30,10 +37,10 @@ store = FAISSStore(
 
 
 store.build(
-    documents
+    chunks
 )
 
 
 print("\n==============================================")
-print("WHOLE-DOCUMENT INDEX BUILT SUCCESSFULLY")
+print("MASTER PORTFOLIO INDEX BUILT SUCCESSFULLY")
 print("==============================================")

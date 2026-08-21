@@ -6,9 +6,15 @@ from langchain_community.document_loaders import (
     UnstructuredWordDocumentLoader
 )
 
+from langchain_text_splitters import (
+    RecursiveCharacterTextSplitter
+)
+
 from config import (
     DATA_PATH,
-    SUPPORTED_FILES
+    SUPPORTED_FILES,
+    CHUNK_SIZE,
+    CHUNK_OVERLAP
 )
 
 
@@ -18,6 +24,18 @@ class PortfolioLoader:
 
         self.data_path = Path(
             DATA_PATH
+        )
+
+        self.splitter = RecursiveCharacterTextSplitter(
+            chunk_size=CHUNK_SIZE,
+            chunk_overlap=CHUNK_OVERLAP,
+            separators=[
+                "\n\n",
+                "\n",
+                ". ",
+                " ",
+                ""
+            ]
         )
 
     def load_documents(self):
@@ -83,3 +101,9 @@ class PortfolioLoader:
             )
 
         return documents
+
+    def split_documents(self, documents):
+
+        return self.splitter.split_documents(
+            documents
+        )
