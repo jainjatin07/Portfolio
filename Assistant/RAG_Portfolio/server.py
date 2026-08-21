@@ -1,32 +1,26 @@
-import os
-import sys
+import json
+import time
 
-# Ensure current directory is in python search path
-current_dir = os.path.dirname(os.path.abspath(__file__))
-if current_dir not in sys.path:
-    sys.path.insert(0, current_dir)
-
-from typing import Optional
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
-from agent import app as hybrid_graph_app
 
-# Lazy loader for no_chunking_agent
-no_chunking_graph_app = None
-
-def get_no_chunking_app():
-    global no_chunking_graph_app
-    if no_chunking_graph_app is None:
-        from no_chunking_agent import app as nc_app
-        no_chunking_graph_app = nc_app
-    return no_chunking_graph_app
+from agent import (
+    app as rag_app,
+    llm,
+    retrieval_node,
+)
 
 
-api = FastAPI(title="Jatin Jain Portfolio RAG Assistant API")
-app = api  # Alias for uvicorn server:app
+api = FastAPI(
+    title="Jatin Jain Portfolio AI Assistant",
+    version="1.0.0"
+)
 
-# Enable CORS for frontend connection
+app = api
+
+
 api.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -37,60 +31,265 @@ api.add_middleware(
 
 
 class ChatRequest(BaseModel):
+
     message: str
-    thread_id: str = "chat-1"
-    strategy: Optional[str] = "hybrid"  # Options: "hybrid", "no_chunking"
+    thread_id: str = "portfolio-chat"
 
 
 @api.post("/api/chat")
 async def chat(req: ChatRequest):
-    user_input = req.message
-    if not user_input or not user_input.strip():
+
+    message = req.message.strip()
+
+    if not message:
+
         return {
             "reply": "Please provide a message.",
             "response": "Please provide a message.",
-            "query_type": "OUT_OF_SCOPE"
         }
-    
+
+    start = time.perf_counter()
+
     config = {
         "configurable": {
             "thread_id": req.thread_id
         }
     }
-    
-    # Choose strategy: hybrid (default) vs no_chunking
-    if req.strategy == "no_chunking":
-        selected_app = get_no_chunking_app()
-    else:
-        selected_app = hybrid_graph_app
-    
-    result = selected_app.invoke(
-        {"messages": [("user", user_input)]},
+
+    result = await rag_app.ainvoke(
+        {
+            "messages": [
+                ("user", message)
+            ]
+        },
         config=config
     )
-    
-    reply = result["messages"][-1].content
-    query_type = result.get("query_type", "RAG")
-    
+
+    reply = (
+        result["messages"][-1]
+        .content
+    )
+
+    elapsed = time.perf_counter() - start
+
+    print(
+        f"\nTotal request: {elapsed:.2f}s"
+    )
+
     return {
         "reply": reply,
         "response": reply,
-        "query_type": query_type,
-        "strategy": req.strategy
+        "strategy": result.get(
+            "strategy",
+            "hybrid"
+        ),
     }
 
 
-@api.post("/api/chat/no-chunking")
-async def chat_no_chunking(req: ChatRequest):
-    req.strategy = "no_chunking"
-    return await chat(req)
+@api.post("/api/chat/stream")
+async def chat_stream(
+    req: ChatRequest
+):
+
+    message = req.message.strip()
+
+    if not message:
+
+        async def empty():
+
+            yield (
+                "data: "
+                + json.dumps({
+                    "type": "error",
+                    "content":
+                    "Please provide a message."
+                })
+                + "\n\n"
+            )
+
+            yield "data: [DONE]\n\n"
+
+        return StreamingResponse(
+            empty(),
+            media_type="text/event-stream"
+        )
+
+    async def generate():
+
+        start = time.perf_counter()
+
+        state = {
+            "messages": [
+                ("user", message)
+            ],
+            "strategy": "",
+            "retrieved_context": "",
+        }
+
+        retrieved = retrieval_node(
+            state
+        )
+
+        context = retrieved[
+            "retrieved_context"
+        ]
+
+        strategy = retrieved[
+            "strategy"
+        ]
+
+        yield (
+            "data: "
+            + json.dumps({
+                "type": "metadata",
+                "strategy": strategy
+            })
+            + "\n\n"
+        )
+
+        if not context:
+
+            yield (
+                "data: "
+                + json.dumps({
+                    "type": "token",
+                    "content":
+                    "I couldn't find that "
+                    "information in Jatin's "
+                    "portfolio."
+                })
+                + "\n\n"
+            )
+
+            yield "data: [DONE]\n\n"
+
+            return
+
+        prompt = f"""
+You are Jatin Jain's Personal Portfolio Assistant.
+
+Your ONLY source of truth is the portfolio context.
+
+Use ONLY explicitly supported facts.
+
+Do not:
+- invent information
+- guess
+- infer
+- calculate missing values
+- add opinions
+- add unsupported praise
+- create URLs
+- add information not asked for
+
+Preserve exact names, dates, marks, percentages,
+CGPA, SGPA, projects, technologies and institutions.
+
+Do not describe anything as strong, excellent,
+best, highest, impressive, notable, or confirmed
+unless the context explicitly says so.
+
+If the answer is unavailable, say:
+
+"I couldn't find that information in Jatin's portfolio."
+
+If documents conflict, explicitly state that.
+
+Keep the answer concise.
+
+PORTFOLIO CONTEXT:
+------------------
+{context}
+------------------
+
+USER QUESTION:
+{message}
+
+ANSWER:
+"""
+
+        try:
+
+            async for chunk in llm.astream(
+                prompt
+            ):
+
+                content = getattr(
+                    chunk,
+                    "content",
+                    ""
+                )
+
+                if not content:
+                    continue
+
+                yield (
+                    "data: "
+                    + json.dumps({
+                        "type": "token",
+                        "content": content
+                    })
+                    + "\n\n"
+                )
+
+        except Exception as error:
+
+            yield (
+                "data: "
+                + json.dumps({
+                    "type": "error",
+                    "content": str(error)
+                })
+                + "\n\n"
+            )
+
+            return
+
+        elapsed = time.perf_counter() - start
+
+        yield (
+            "data: "
+            + json.dumps({
+                "type": "done",
+                "latency": round(
+                    elapsed,
+                    3
+                )
+            })
+            + "\n\n"
+        )
+
+        yield "data: [DONE]\n\n"
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
 
 
 @api.get("/")
 async def root():
-    return {"status": "ok", "message": "Jatin Jain Portfolio Assistant API is running"}
+
+    return {
+        "status": "ok",
+        "message":
+        "Jatin Jain Portfolio "
+        "AI Assistant is running",
+    }
 
 
 if __name__ == "__main__":
+
     import uvicorn
-    uvicorn.run(api, host="0.0.0.0", port=8000)
+
+    uvicorn.run(
+        "server:app",
+        host="0.0.0.0",
+        port=8000,
+        reload=False,
+    )

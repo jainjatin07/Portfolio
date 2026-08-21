@@ -3,55 +3,102 @@ from pathlib import Path
 from langchain_community.document_loaders import (
     PyMuPDFLoader,
     TextLoader,
-    UnstructuredMarkdownLoader,
-    UnstructuredWordDocumentLoader,
+    UnstructuredWordDocumentLoader
 )
 
-from config import SUPPORTED_FILES
+from langchain_text_splitters import (
+    RecursiveCharacterTextSplitter
+)
+
+from config import (
+    DATA_PATH,
+    SUPPORTED_FILES,
+    CHUNK_SIZE,
+    CHUNK_OVERLAP
+)
 
 
-class DocumentLoader:
+class PortfolioLoader:
 
-    def __init__(self, data_path: Path):
-        self.data_path = Path(data_path)
+    def __init__(self):
 
-    def load(self):
+        self.data_path = Path(DATA_PATH)
+
+        self.splitter = RecursiveCharacterTextSplitter(
+            chunk_size=CHUNK_SIZE,
+            chunk_overlap=CHUNK_OVERLAP,
+            separators=[
+                "\n\n",
+                "\n",
+                ". ",
+                " ",
+                ""
+            ]
+        )
+
+    def load_documents(self):
 
         documents = []
 
-        for file in self.data_path.iterdir():
+        if not self.data_path.exists():
 
-            if file.suffix.lower() not in SUPPORTED_FILES:
+            raise FileNotFoundError(
+                f"Data directory not found: "
+                f"{self.data_path}"
+            )
+
+        for path in self.data_path.rglob("*"):
+
+            if not path.is_file():
                 continue
 
-            loader = self._get_loader(file)
+            suffix = path.suffix.lower()
 
-            docs = loader.load()
+            if suffix not in SUPPORTED_FILES:
+                continue
 
-            for doc in docs:
+            if suffix == ".pdf":
 
-                doc.metadata["filename"] = file.name
-                doc.metadata["filetype"] = file.suffix.lower()
+                loader = PyMuPDFLoader(
+                    str(path)
+                )
 
-            documents.extend(docs)
+            elif suffix == ".txt":
+
+                loader = TextLoader(
+                    str(path),
+                    encoding="utf-8"
+                )
+
+            elif suffix == ".docx":
+
+                loader = UnstructuredWordDocumentLoader(
+                    str(path)
+                )
+
+            else:
+                continue
+
+            loaded = loader.load()
+
+            for document in loaded:
+
+                document.metadata[
+                    "source_file"
+                ] = path.name
+
+            documents.extend(loaded)
+
+        if not documents:
+
+            raise ValueError(
+                "No supported portfolio documents found."
+            )
 
         return documents
 
-    @staticmethod
-    def _get_loader(file: Path):
+    def split_documents(self, documents):
 
-        suffix = file.suffix.lower()
-
-        if suffix == ".pdf":
-            return PyMuPDFLoader(str(file))
-
-        elif suffix == ".docx":
-            return UnstructuredWordDocumentLoader(str(file))
-
-        elif suffix == ".txt":
-            return TextLoader(str(file), encoding="utf-8")
-
-        elif suffix == ".md":
-            return UnstructuredMarkdownLoader(str(file))
-
-        raise ValueError(f"Unsupported file: {file}")
+        return self.splitter.split_documents(
+            documents
+        )

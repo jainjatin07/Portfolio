@@ -1,84 +1,109 @@
-import pickle
 from pathlib import Path
+import pickle
 
 from rank_bm25 import BM25Okapi
 
 
 class BM25Store:
 
-    def __init__(self, index_path="bm25_store"):
+    def __init__(self, path):
 
-        self.index_path = Path(index_path)
+        self.path = Path(path)
 
-    @staticmethod
-    def preprocess(text: str):
+        self.documents = []
 
-        return text.lower().split()
+        self.bm25 = None
 
-    def exists(self):
+    def build(self, documents):
 
-        return (
+        if not documents:
 
-            self.index_path.exists()
+            raise ValueError(
+                "Cannot build BM25 from empty documents."
+            )
 
-            and
+        self.documents = documents
 
-            (self.index_path / "bm25.pkl").exists()
-
-        )
-
-    def build(self, chunks):
-
-        print("\nBuilding BM25 Index...")
-
-        corpus = [
-
-            self.preprocess(chunk.page_content)
-
-            for chunk in chunks
-
+        tokenized_documents = [
+            document.page_content.lower().split()
+            for document in documents
         ]
 
-        bm25 = BM25Okapi(corpus)
+        self.bm25 = BM25Okapi(
+            tokenized_documents
+        )
 
-        payload = {
-
-            "bm25": bm25,
-
-            "documents": chunks
-
-        }
-
-        self.index_path.mkdir(
-
+        self.path.mkdir(
             parents=True,
-
             exist_ok=True
-
         )
 
         with open(
-
-            self.index_path / "bm25.pkl",
-
+            self.path / "bm25.pkl",
             "wb"
+        ) as file:
 
-        ) as f:
-
-            pickle.dump(payload, f)
-
-        return payload
+            pickle.dump(
+                self.documents,
+                file
+            )
 
     def load(self):
 
-        print("\nLoading Existing BM25 Index...")
+        file_path = self.path / "bm25.pkl"
+
+        if not file_path.exists():
+
+            raise FileNotFoundError(
+                f"BM25 index not found at: "
+                f"{file_path}"
+            )
 
         with open(
-
-            self.index_path / "bm25.pkl",
-
+            file_path,
             "rb"
+        ) as file:
 
-        ) as f:
+            self.documents = pickle.load(
+                file
+            )
 
-            return pickle.load(f)
+        tokenized_documents = [
+            document.page_content.lower().split()
+            for document in self.documents
+        ]
+
+        self.bm25 = BM25Okapi(
+            tokenized_documents
+        )
+
+        return self
+
+    def search(
+        self,
+        query,
+        k=4
+    ):
+
+        if self.bm25 is None:
+
+            return []
+
+        scores = self.bm25.get_scores(
+            query.lower().split()
+        )
+
+        ranked = sorted(
+            zip(
+                scores,
+                self.documents
+            ),
+            key=lambda item: item[0],
+            reverse=True
+        )
+
+        return [
+            document
+            for _, document
+            in ranked[:k]
+        ]

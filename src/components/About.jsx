@@ -32,13 +32,16 @@ export default function About() {
             About <span className="font-medium">Me</span>
           </h2>
           <motion.p {...fadeIn("up", 0.2)} className="text-[#71717A] text-sm/6 lg:text-base mt-5 lg:mt-6 font-light leading-relaxed">
-            AI Engineer with hands-on experience in building LLM-powered applications, Retrieval-Augmented Generation (RAG) systems, and conversational AI solutions.
+            I’m an <span className="font-medium text-black">AI Engineer and Python Developer</span> with hands-on experience across <span className="font-medium text-black">Artificial Intelligence, Machine Learning, Deep Learning, Generative AI, NLP, Computer Vision, and software development</span>. I enjoy building intelligent applications that combine strong engineering fundamentals with practical AI capabilities.
           </motion.p>
           <motion.p {...fadeIn("up", 0.3)} className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-4 font-light leading-relaxed">
-            I architected Ather RAG (a production conversational hybrid FAISS+BM25 retrieval assistant) and Aurelia (a multi-agent research system in LangChain), alongside computer vision and voice automation applications.
+            My technical experience includes <span className="font-medium text-black">Python, FastAPI, Flask, Django, SQL, PostgreSQL, MySQL, LangChain, LangGraph, RAG, LLMs, vector databases, machine learning frameworks, and modern web technologies</span>. I have worked on projects involving <span className="font-medium text-black">AI assistants, conversational AI, document intelligence, multi-agent systems, computer vision, predictive modeling, and full-stack applications</span>.
           </motion.p>
           <motion.p {...fadeIn("up", 0.4)} className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-4 font-light leading-relaxed">
-            Skilled in Python, Machine Learning, NLP, and Generative AI, with a strong interest in developing scalable AI applications that solve real-world problems.
+            Beyond technical skills, I bring a <span className="font-medium text-black">problem-solving mindset, adaptability, curiosity, attention to detail, and a willingness to continuously learn new technologies</span>. I enjoy breaking complex problems into manageable solutions, experimenting with new ideas, and turning concepts into working applications.
+          </motion.p>
+          <motion.p {...fadeIn("up", 0.5)} className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-4 font-light leading-relaxed">
+            I’m passionate about <span className="font-medium text-black">building useful AI products, learning emerging technologies, collaborating with others, and continuously improving as an engineer</span>.
           </motion.p>
         </motion.div>
       </div>

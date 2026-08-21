@@ -1,63 +1,26 @@
-import os
 from dotenv import load_dotenv
 
 load_dotenv()
 
-# ===========================
-# Paths
-# ===========================
-
 DATA_PATH = "data"
 
 VECTORSTORE_PATH = "vectorstore"
-
 NO_CHUNKING_VECTORSTORE_PATH = "vectorstore_no_chunking"
-
 BM25_PATH = "bm25_store"
 
-
-# ===========================
-# Embeddings
-# ===========================
-
 MISTRAL_EMBEDDING_MODEL = "mistral-embed"
-
-# ===========================
-# Reranker
-# ===========================
-
-RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-
-# ===========================
-# LLM
-# ===========================
-
 MISTRAL_MODEL = "codestral-2508"
 
 TEMPERATURE = 0.0
 
-# ===========================
-# Retrieval
-# ===========================
+CHUNK_SIZE = 1000
+CHUNK_OVERLAP = 150
 
-TOP_K = 30
+CHUNK_TOP_K = 4
+WHOLE_DOC_TOP_K = 1
+HYBRID_TOP_K = 4
 
-FINAL_K = 20
-
-NO_CHUNKING_TOP_K = 5
-
-
-# ===========================
-# Chunking
-# ===========================
-
-CHUNK_SIZE = 1600
-
-CHUNK_OVERLAP = 300
-
-# ===========================
-# Supported Files
-# ===========================
+MAX_CONTEXT_CHARS = 10000
 
 SUPPORTED_FILES = [
     ".pdf",
