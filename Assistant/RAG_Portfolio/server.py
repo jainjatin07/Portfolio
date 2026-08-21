@@ -48,27 +48,32 @@ async def chat(req: ChatRequest):
             "response": "Please provide a message.",
         }
 
-    start = time.perf_counter()
+    try:
+        result = await rag_app.ainvoke(
+            {
+                "messages": [
+                    ("user", message)
+                ]
+            },
+            config=config
+        )
 
-    config = {
-        "configurable": {
-            "thread_id": req.thread_id
-        }
-    }
+        reply = (
+            result["messages"][-1]
+            .content
+        )
 
-    result = await rag_app.ainvoke(
-        {
-            "messages": [
-                ("user", message)
-            ]
-        },
-        config=config
-    )
-
-    reply = (
-        result["messages"][-1]
-        .content
-    )
+        strategy = result.get(
+            "strategy",
+            "hybrid"
+        )
+    except Exception as error:
+        print(f"Chat execution error: {error}")
+        reply = (
+            "I'm currently unable to access the portfolio backend. "
+            "Please check the server configuration and API keys."
+        )
+        strategy = "fallback"
 
     elapsed = time.perf_counter() - start
 
@@ -79,10 +84,7 @@ async def chat(req: ChatRequest):
     return {
         "reply": reply,
         "response": reply,
-        "strategy": result.get(
-            "strategy",
-            "hybrid"
-        ),
+        "strategy": strategy,
     }
 
 

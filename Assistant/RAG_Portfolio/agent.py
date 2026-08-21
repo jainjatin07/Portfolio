@@ -153,26 +153,25 @@ def retrieval_node(state: State):
 
     strategy = choose_strategy(query)
 
-    if strategy == "whole_document":
-
-        documents = (
-            whole_document_retriever
-            .retrieve(query)
-        )
-
-    elif strategy == "chunked":
-
-        documents = (
-            chunked_retriever
-            .retrieve(query)
-        )
-
-    else:
-
-        documents = (
-            hybrid_retriever
-            .retrieve(query)
-        )
+    try:
+        if strategy == "whole_document":
+            documents = (
+                whole_document_retriever
+                .retrieve(query)
+            )
+        elif strategy == "chunked":
+            documents = (
+                chunked_retriever
+                .retrieve(query)
+            )
+        else:
+            documents = (
+                hybrid_retriever
+                .retrieve(query)
+            )
+    except Exception as error:
+        print(f"Retrieval error: {error}")
+        documents = []
 
     unique_documents = []
     seen = set()
