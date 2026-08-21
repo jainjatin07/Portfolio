@@ -2,25 +2,45 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# ============================================================
+# PATHS
+# ============================================================
+
 DATA_PATH = "data"
 
-VECTORSTORE_PATH = "vectorstore"
-NO_CHUNKING_VECTORSTORE_PATH = "vectorstore_no_chunking"
-BM25_PATH = "bm25_store"
+VECTORSTORE_PATH = "vectorstore_no_chunking"
+
+
+# ============================================================
+# MODELS
+# ============================================================
 
 MISTRAL_EMBEDDING_MODEL = "mistral-embed"
+
 MISTRAL_MODEL = "codestral-2508"
 
 TEMPERATURE = 0.0
 
-CHUNK_SIZE = 1000
-CHUNK_OVERLAP = 150
 
-CHUNK_TOP_K = 4
-WHOLE_DOC_TOP_K = 1
-HYBRID_TOP_K = 4
+# ============================================================
+# RETRIEVAL
+# ============================================================
 
-MAX_CONTEXT_CHARS = 10000
+# Whole documents only.
+TOP_K = 2
+
+
+# ============================================================
+# CONTEXT
+# ============================================================
+
+# Keep context controlled for faster generation.
+MAX_CONTEXT_CHARS = 14000
+
+
+# ============================================================
+# SUPPORTED FILES
+# ============================================================
 
 SUPPORTED_FILES = [
     ".pdf",

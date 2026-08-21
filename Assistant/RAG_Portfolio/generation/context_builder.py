@@ -1,9 +1,12 @@
+from config import MAX_CONTEXT_CHARS
+
+
 class ContextBuilder:
 
     @staticmethod
     def build(
         documents,
-        max_chars=10000
+        max_chars=MAX_CONTEXT_CHARS
     ):
 
         if not documents:
@@ -11,7 +14,6 @@ class ContextBuilder:
             return ""
 
         sections = []
-
         total_chars = 0
 
         for index, document in enumerate(
@@ -25,7 +27,6 @@ class ContextBuilder:
             )
 
             if not content:
-
                 continue
 
             metadata = (
@@ -39,18 +40,9 @@ class ContextBuilder:
                 or "Unknown document"
             )
 
-            page = metadata.get("page")
-
-            if page is not None:
-
-                source = (
-                    f"{source}, "
-                    f"page {page + 1}"
-                )
-
             section = (
-                f"--- SOURCE {index} ---\n"
-                f"Document: {source}\n\n"
+                f"--- DOCUMENT {index} ---\n"
+                f"Source: {source}\n\n"
                 f"{content}\n"
             )
 
@@ -62,14 +54,8 @@ class ContextBuilder:
 
                 break
 
-            sections.append(
-                section
-            )
+            sections.append(section)
 
-            total_chars += len(
-                section
-            )
+            total_chars += len(section)
 
-        return "\n".join(
-            sections
-        )
+        return "\n".join(sections)

@@ -1,74 +1,82 @@
 import time
+
 from typing import TypedDict, Annotated
 
 from langchain_core.messages import AIMessage
 from langgraph.graph.message import add_messages
-from langgraph.graph import StateGraph, START, END
+from langgraph.graph import (
+    StateGraph,
+    START,
+    END
+)
 from langgraph.checkpoint.memory import MemorySaver
 
 from config import (
     VECTORSTORE_PATH,
-    NO_CHUNKING_VECTORSTORE_PATH,
-    BM25_PATH,
-    MAX_CONTEXT_CHARS,
+    MAX_CONTEXT_CHARS
 )
 
-from embeddings.embedding_model import EmbeddingModel
-from indexing.faiss_store import FAISSStore
-from indexing.bm25_store import BM25Store
+from embeddings.embedding_model import (
+    EmbeddingModel
+)
 
-from retrieval.whole_document import WholeDocumentRetriever
-from retrieval.chunked import ChunkedRetriever
-from retrieval.hybrid import HybridRetriever
+from indexing.faiss_store import (
+    FAISSStore
+)
 
-from generation.context_builder import ContextBuilder
-from llm.mistral_llm import MistralLLM
+from retrieval.no_chunking_retriever import (
+    NoChunkingRetriever
+)
 
+from generation.context_builder import (
+    ContextBuilder
+)
+
+from llm.mistral_llm import (
+    MistralLLM
+)
+
+
+# ============================================================
+# STARTUP
+# ============================================================
 
 print("\n==============================================")
-print("Jatin Jain Portfolio AI Assistant")
+print("Jatin Jain No-Chunking Portfolio Assistant")
 print("==============================================")
+
 
 startup_start = time.perf_counter()
 
+
 embedding = EmbeddingModel()
 
-chunked_store = FAISSStore(
+
+vectorstore = FAISSStore(
     embedding,
     VECTORSTORE_PATH
 ).load()
 
-whole_document_store = FAISSStore(
-    embedding,
-    NO_CHUNKING_VECTORSTORE_PATH
-).load()
 
-bm25_store = BM25Store(
-    BM25_PATH
-).load()
-
-chunked_retriever = ChunkedRetriever(
-    chunked_store
+retriever = NoChunkingRetriever(
+    vectorstore
 )
 
-whole_document_retriever = WholeDocumentRetriever(
-    whole_document_store
-)
-
-hybrid_retriever = HybridRetriever(
-    chunked_store,
-    bm25_store
-)
 
 llm = MistralLLM().get_llm()
+
 
 print(
     f"Startup completed in "
     f"{time.perf_counter() - startup_start:.2f}s"
 )
 
-print("Portfolio RAG Assistant Ready.")
+print("No-Chunking RAG Ready.")
 
+
+# ============================================================
+# STATE
+# ============================================================
 
 class State(TypedDict):
 
@@ -77,73 +85,49 @@ class State(TypedDict):
         add_messages
     ]
 
-    strategy: str
+    rewritten_query: str
 
     retrieved_context: str
 
 
-def choose_strategy(query: str) -> str:
+# ============================================================
+# CONVERSATION
+# ============================================================
 
-    q = query.lower().strip()
+def get_conversation(
+    state: State,
+    limit: int = 6
+):
 
-    whole_document_patterns = [
-        "tell me about",
-        "give me an overview",
-        "overview of",
-        "summarize",
-        "summary of",
-        "describe my",
-        "describe his",
-        "my education",
-        "his education",
-        "my experience",
-        "his experience",
-        "my resume",
-        "his resume",
-        "my internship",
-        "his internship",
-        "my certifications",
-        "his certifications",
-    ]
+    messages = (
+        state["messages"][-limit:]
+    )
 
-    if any(
-        pattern in q
-        for pattern in whole_document_patterns
-    ):
-        return "whole_document"
+    parts = []
 
-    precise_patterns = [
-        "percentage",
-        "percent",
-        "%",
-        "marks",
-        "score",
-        "cgpa",
-        "sgpa",
-        "gpa",
-        "date",
-        "when",
-        "year",
-        "semester",
-        "subject",
-        "exact",
-        "certificate",
-        "certification",
-        "which",
-    ]
+    for message in messages:
 
-    if any(
-        pattern in q
-        for pattern in precise_patterns
-    ):
-        return "chunked"
+        content = str(
+            message.content
+        ).strip()
 
-    return "hybrid"
+        if not content:
+            continue
+
+        parts.append(
+            f"{message.type}: {content}"
+        )
+
+    return "\n".join(parts)
 
 
-def retrieval_node(state: State):
+# ============================================================
+# QUERY REWRITING
+# ============================================================
 
-    start = time.perf_counter()
+def query_rewrite_node(
+    state: State
+):
 
     query = (
         state["messages"][-1]
@@ -151,75 +135,176 @@ def retrieval_node(state: State):
         .strip()
     )
 
-    strategy = choose_strategy(query)
+    conversation = get_conversation(
+        state
+    )
+
+    # --------------------------------------------------------
+    # Fast path:
+    # If this is the first/simple query, no need to rewrite.
+    # --------------------------------------------------------
+
+    messages = state["messages"]
+
+    if len(messages) <= 1:
+
+        return {
+            "rewritten_query": query
+        }
+
+    prompt = f"""
+You are a query rewriting component for Jatin Jain's
+personal portfolio assistant.
+
+Your ONLY task is to convert the user's latest message
+into ONE standalone search query for retrieving Jatin's
+portfolio documents.
+
+Do NOT answer the question.
+
+Use the conversation only to resolve references such as:
+
+- he
+- his
+- him
+- it
+- this
+- that
+- they
+- them
+- the project
+- the internship
+- the degree
+- the certificate
+- the subject
+
+Rules:
+
+1. Preserve the user's exact intent.
+
+2. Resolve pronouns using conversation context.
+
+3. Add "Jatin Jain" when useful for clarity.
+
+4. Do not invent facts.
+
+5. Do not add information not present in the
+   conversation.
+
+6. Do not answer the question.
+
+7. Return ONLY ONE standalone search query.
+
+Conversation:
+{conversation}
+
+Latest user message:
+{query}
+
+Standalone search query:
+"""
+
+    start = time.perf_counter()
 
     try:
-        if strategy == "whole_document":
-            documents = (
-                whole_document_retriever
-                .retrieve(query)
-            )
-        elif strategy == "chunked":
-            documents = (
-                chunked_retriever
-                .retrieve(query)
-            )
-        else:
-            documents = (
-                hybrid_retriever
-                .retrieve(query)
-            )
+
+        response = llm.invoke(
+            prompt
+        )
+
+        rewritten = (
+            response.content
+            .strip()
+            .replace('"', '')
+            .replace("'", "")
+        )
+
+        if not rewritten:
+
+            rewritten = query
+
+    except Exception as error:
+
+        print(
+            f"Query rewrite error: {error}"
+        )
+
+        rewritten = query
+
+    elapsed = time.perf_counter() - start
+
+    print(
+        f"Query rewrite: "
+        f"{elapsed:.2f}s"
+    )
+
+    print(
+        f"Original: {query}"
+    )
+
+    print(
+        f"Search:   {rewritten}"
+    )
+
+    return {
+        "rewritten_query": rewritten
+    }
+
+
+# ============================================================
+# WHOLE-DOCUMENT RETRIEVAL
+# ============================================================
+
+def retrieval_node(
+    state: State
+):
+
+    start = time.perf_counter()
+
+    query = state[
+        "rewritten_query"
+    ]
+
+    try:
+        documents = retriever.retrieve(
+            query
+        )
     except Exception as error:
         print(f"Retrieval error: {error}")
         documents = []
 
-    unique_documents = []
-    seen = set()
-
-    for document in documents:
-
-        content = (
-            document.page_content
-            .strip()
-        )
-
-        if not content:
-            continue
-
-        key = content[:500]
-
-        if key in seen:
-            continue
-
-        seen.add(key)
-        unique_documents.append(document)
-
     context = ContextBuilder.build(
-        unique_documents,
+        documents,
         MAX_CONTEXT_CHARS
     )
 
     elapsed = time.perf_counter() - start
 
-    print(f"\nStrategy: {strategy}")
-    print(f"Retrieved: {len(unique_documents)}")
+    print(
+        f"Retrieved documents: "
+        f"{len(documents)}"
+    )
 
-    if elapsed < 1:
-        print(
-            f"Retrieval: {elapsed * 1000:.1f} ms"
-        )
-    else:
-        print(
-            f"Retrieval: {elapsed:.2f} s"
-        )
+    print(
+        f"Retrieval: "
+        f"{elapsed * 1000:.1f} ms"
+        if elapsed < 1
+        else
+        f"Retrieval: {elapsed:.2f}s"
+    )
 
     return {
-        "strategy": strategy,
-        "retrieved_context": context,
+        "retrieved_context": context
     }
 
 
-def response_node(state: State):
+# ============================================================
+# RESPONSE GENERATION
+# ============================================================
+
+def response_node(
+    state: State
+):
 
     query = (
         state["messages"][-1]
@@ -227,7 +312,14 @@ def response_node(state: State):
         .strip()
     )
 
-    context = state["retrieved_context"]
+    context = (
+        state["retrieved_context"]
+    )
+
+    conversation = get_conversation(
+        state,
+        limit=6
+    )
 
     if not context:
 
@@ -244,141 +336,98 @@ def response_node(state: State):
         }
 
     prompt = f"""
-You are Jatin Jain's Personal Portfolio Assistant.
+You are Jatin Jain's Personal AI Portfolio Assistant.
 
-IMPORTANT:
-The portfolio context below is your ONLY source of truth.
+You answer questions about Jatin ONLY using the supplied
+portfolio documents.
 
-Your task is to extract and present facts from the
-context. Do NOT write a biography or add interpretation.
+The documents are the source of truth.
 
 ============================================================
-STRICT FACTUAL RULES
+GROUNDING RULES
 ============================================================
 
-1. Use ONLY facts explicitly present in the context.
+1. Use ONLY facts explicitly present in the documents.
 
-2. Do NOT use general knowledge.
+2. Never use outside knowledge.
 
-3. Do NOT infer anything.
+3. Never invent facts.
 
-4. Do NOT invent missing information.
+4. Never guess missing information.
 
-5. Do NOT calculate percentages, averages, totals,
-   rankings, CGPA, SGPA, or scores.
+5. Never infer one academic metric from another.
 
-6. Preserve numerical values EXACTLY as written.
+   SGPA is SGPA.
+   CGPA is CGPA.
+   YGPA is YGPA.
 
-7. Preserve names, dates, institutions, companies,
-   projects, technologies, certificate names and
-   other factual details exactly.
+6. Never calculate percentages, CGPA, SGPA, averages,
+   totals, rankings, or scores.
 
-8. Do NOT describe anything as:
+7. Preserve exact names, dates, numbers, project names,
+   technologies, institutions and companies.
 
-   - strong
-   - excellent
-   - good
-   - impressive
-   - notable
-   - strongest
-   - best
-   - highest
-   - successful
-   - confirmed
+8. Do not call something:
+   excellent, strong, impressive, best, highest,
+   strongest, notable, successful, confirmed, etc.
+   unless the document explicitly says so.
 
-   unless the context explicitly uses that description.
+9. Do not add information that was not asked for.
 
-9. Do NOT add information that the user did not ask for.
+10. Do not automatically provide URLs.
 
-10. Do NOT automatically provide website links.
+11. Only provide a URL if the user explicitly asks for
+    a source/link/document or the URL is directly required
+    by the question.
 
-11. Only provide a URL when the user explicitly asks
-    for a source/link OR the URL is directly necessary
-    to answer the question.
-
-12. Never create, modify, or guess a URL.
+12. Never create or modify a URL.
 
 13. If the requested information is not present, say:
 
 "I couldn't find that information in Jatin's portfolio."
 
-14. If the context contains conflicting information,
-    do not choose one value yourself.
+14. If the documents contain conflicting information,
+    do not choose one value.
 
-    Say that the portfolio documents contain conflicting
-    information.
+    Say:
 
-15. Answer directly and concisely.
-
-============================================================
-EXAMPLES
-============================================================
-
-Context:
-"Class X percentage: 91%"
-
-Question:
-"What was Jatin's Class X percentage?"
-
-Correct:
-"Jatin's Class X percentage was **91%**."
-
-Incorrect:
-"Jatin performed very well and achieved an impressive
-91% in Class X."
-
-------------------------------------------------------------
-
-Context:
-"Foundation of IT: 98"
-
-Question:
-"What was Jatin's highest subject?"
-
-Correct:
-"The context states that Jatin scored **98 in
-Foundation of IT**."
-
-Incorrect:
-"Foundation of IT was Jatin's strongest subject."
-
-------------------------------------------------------------
-
-Context:
-"Jatin studied at XYZ School."
-
-Question:
-"Where did Jatin study?"
-
-Correct:
-"Jatin studied at **XYZ School**."
-
-Incorrect:
-"Jatin studied at XYZ School and developed
-a strong academic foundation."
+"The portfolio documents contain conflicting
+information about this."
 
 ============================================================
-PORTFOLIO CONTEXT
+CONVERSATION
 ============================================================
 
-{context}
+{conversation}
 
 ============================================================
-USER QUESTION
+USER'S LATEST QUESTION
 ============================================================
 
 {query}
 
 ============================================================
+PORTFOLIO DOCUMENTS
+============================================================
+
+{context}
+
+============================================================
 ANSWER
 ============================================================
+
+Answer the latest question directly and concisely.
+Do not write a generic biography.
 """
+
 
     start = time.perf_counter()
 
     try:
 
-        response = llm.invoke(prompt)
+        response = llm.invoke(
+            prompt
+        )
 
         answer = (
             response.content
@@ -388,7 +437,7 @@ ANSWER
     except Exception as error:
 
         print(
-            f"LLM error: {error}"
+            f"Generation error: {error}"
         )
 
         answer = (
@@ -399,7 +448,8 @@ ANSWER
     elapsed = time.perf_counter() - start
 
     print(
-        f"Generation: {elapsed:.2f}s"
+        f"Generation: "
+        f"{elapsed:.2f}s"
     )
 
     return {
@@ -411,7 +461,19 @@ ANSWER
     }
 
 
-graph = StateGraph(State)
+# ============================================================
+# GRAPH
+# ============================================================
+
+graph = StateGraph(
+    State
+)
+
+
+graph.add_node(
+    "query_rewrite",
+    query_rewrite_node
+)
 
 graph.add_node(
     "retrieval",
@@ -423,8 +485,14 @@ graph.add_node(
     response_node
 )
 
+
 graph.add_edge(
     START,
+    "query_rewrite"
+)
+
+graph.add_edge(
+    "query_rewrite",
     "retrieval"
 )
 
@@ -434,17 +502,23 @@ graph.add_edge(
 )
 
 graph.add_edge(
-    "response_node",
-    END
-) if False else graph.add_edge(
     "generation",
     END
 )
 
+
+# ============================================================
+# MEMORY
+# ============================================================
+
 memory = MemorySaver()
+
 
 app = graph.compile(
     checkpointer=memory
 )
 
-print("LangGraph ready.")
+
+print("==============================================")
+print("No-Chunking Portfolio Graph Ready")
+print("==============================================")

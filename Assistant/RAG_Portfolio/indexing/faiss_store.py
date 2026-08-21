@@ -32,8 +32,7 @@ class FAISSStore:
         if not documents:
 
             raise ValueError(
-                "Cannot build FAISS index "
-                "from empty documents."
+                "No documents supplied to FAISS."
             )
 
         self.index_path.mkdir(
