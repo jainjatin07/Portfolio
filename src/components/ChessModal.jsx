@@ -81,11 +81,11 @@ const KING_PST = [
 ];
 
 // Positional & Material Evaluation for Black (+) vs White (-)
-const evaluateBoard = (chessObj) => {
-  if (chessObj.inCheckmate()) {
-    return chessObj.turn() === "w" ? 99999 : -99999;
+const evaluateBoard = (chessObj, depth = 0) => {
+  if (chessObj.isCheckmate()) {
+    return chessObj.turn() === "w" ? 99999 + depth : -99999 - depth;
   }
-  if (chessObj.inDraw()) {
+  if (chessObj.isDraw()) {
     return 0;
   }
 
@@ -263,7 +263,23 @@ export default function ChessModal({ isOpen, onClose }) {
   // Synchronize pieces state with move result
   const syncPiecesOnMove = (moveResult) => {
     setPieces((prevPieces) => {
-      let updated = prevPieces.filter((p) => p.square !== moveResult.to);
+      let targetCapturedSquare = moveResult.to;
+      if (moveResult.flags && moveResult.flags.includes("e")) {
+        targetCapturedSquare = `${moveResult.to[0]}${moveResult.from[1]}`;
+      }
+
+      let updated = prevPieces.filter((p) => p.square !== targetCapturedSquare);
+
+      // Handle castling rook movement
+      if (moveResult.flags && moveResult.flags.includes("k")) {
+        const rookFrom = moveResult.color === "w" ? "h1" : "h8";
+        const rookTo = moveResult.color === "w" ? "f1" : "f8";
+        updated = updated.map((p) => (p.square === rookFrom ? { ...p, square: rookTo } : p));
+      } else if (moveResult.flags && moveResult.flags.includes("q")) {
+        const rookFrom = moveResult.color === "w" ? "a1" : "a8";
+        const rookTo = moveResult.color === "w" ? "d1" : "d8";
+        updated = updated.map((p) => (p.square === rookFrom ? { ...p, square: rookTo } : p));
+      }
 
       updated = updated.map((p) => {
         if (p.square === moveResult.from) {
@@ -335,7 +351,7 @@ export default function ChessModal({ isOpen, onClose }) {
     } else if (currentGame.isCheckmate()) {
       setGameStatus("win_bot");
       setBotDialogue(BOT_DIALOGUES.winBot);
-    } else if (currentGame.inCheck()) {
+    } else if (currentGame.isCheck()) {
       setBotDialogue(BOT_DIALOGUES.checkUser);
     } else {
       const randMsg =
@@ -398,7 +414,7 @@ export default function ChessModal({ isOpen, onClose }) {
           if (moveResult.captured) {
             setCapturedByUser((prev) => [...prev, moveResult.captured.toUpperCase()]);
             setBotDialogue(BOT_DIALOGUES.userCapture);
-          } else if (game.inCheck()) {
+          } else if (game.isCheck()) {
             setBotDialogue(BOT_DIALOGUES.checkBot);
           } else {
             setBotDialogue("Good move! Jatin AI is calculating counter-attack...");
