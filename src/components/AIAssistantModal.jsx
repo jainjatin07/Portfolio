@@ -56,8 +56,8 @@ const RESUME_KNOWLEDGE = [
     content: "Jatin's technical skill set includes:\n• AI & GenAI: RAG Architecture, LangChain, LangGraph, LLMs (Groq, OpenAI, Llama 3.3), Hugging Face Embeddings, Faster Whisper Speech Recognition.\n• Vector Databases: FAISS, ChromaDB.\n• Frameworks & Languages: Python, PyTorch, TensorFlow, FastAPI, React, Node.js, TailwindCSS.\n• Tools: Git, Docker, Linux, VS Code, Google Colab."
   },
   {
-    keywords: ["project", "rag", "langgraph", "portfolio", "chess", "speech", "whisper", "bot", "assistant"],
-    content: "Selected Projects by Jatin Jain:\n1. Personal AI Assistant with LangGraph & RAG: Built a conversational agent with document loading (PyMuPDFLoader), FAISS vector store persistence, dynamic query classification (Personal vs General), and Whisper voice-to-text integration.\n2. Interactive 3D Chess AI: Playable Chess AI embedded into portfolio using React-Three-Fiber and custom tactical evaluation algorithms.\n3. LLM Document Intelligence Pipeline: Efficient PDF document chunking and vector retrieval with HuggingFace MiniLM embeddings."
+    keywords: ["project", "rag", "langgraph", "portfolio", "aurelia", "multi-agent", "ather", "chess", "speech", "whisper", "bot", "assistant"],
+    content: "Selected Projects by Jatin Jain:\n1. Ather RAG — Conversational Hybrid RAG Assistant (Live: https://atherrag-one.vercel.app)\n2. Aurelia — Multi-Agent Autonomous Research System (Live: https://multi-agent-research-system-pipelin.vercel.app/)\n3. NemiVerse — AI Virtual Assistant\n4. Junovision — Intelligent Attendance System"
   },
   {
     keywords: ["contact", "email", "linkedin", "github", "hire", "reach", "location", "social", "phone", "whatsapp"],

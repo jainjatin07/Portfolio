@@ -21,6 +21,7 @@ const projects = [
     description: "Architected a four-agent research pipeline (Search → Read → Write → Critique) in LangChain, grounding reports in live web sources via Tavily API and a self-critique loop for automated quality control.", 
     features: ["4-Agent Autonomous Pipeline", "Live Web Search via Tavily API", "Self-Critique & Quality Control Loop", "Decoupled FastAPI + Next.js"], 
     tech: ["Python", "FastAPI", "LangChain", "Mistral AI", "Next.js", "TypeScript", "Tavily API"], 
+    liveUrl: "https://multi-agent-research-system-pipelin.vercel.app/",
     codeUrl: "https://github.com/jainjatin07" 
   },
   { 
