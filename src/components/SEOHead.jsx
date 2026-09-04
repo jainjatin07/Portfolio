@@ -129,9 +129,9 @@ const buildPersonSchema = () => ({
     "PyTorch",
     "TensorFlow",
     "Scikit-learn",
+    "NumPy",
+    "Pandas",
     "Python",
-    "Django",
-    "Flask",
     "FastAPI",
     "MySQL",
     "N8N",
@@ -148,7 +148,7 @@ const buildPersonSchema = () => ({
       description:
         "Building LLM-powered applications, multi-document RAG pipelines using LangChain and ChromaDB, and conversational AI tools.",
       skills:
-        "Python, LangChain, ChromaDB, PyTorch, TensorFlow, Scikit-learn, Django, FastAPI, NLP",
+        "Python, LangChain, ChromaDB, PyTorch, TensorFlow, Scikit-learn, NumPy, Pandas, FastAPI, NLP",
       occupationLocation: { "@type": "Country", name: "India" },
     },
   ],
@@ -350,7 +350,7 @@ const buildArticleSchema = ({ title, description, canonicalUrl, article }) => {
 // ─────────────────────────────────────────────────────────────────────────────
 export default function SEOHead({
   title = `${PERSON_NAME} | AI Engineer | LLM Applications & RAG Systems`,
-  description = `${PERSON_NAME} - AI Engineer specializing in LLM applications, Retrieval-Augmented Generation (RAG) systems, and conversational AI solutions. Experienced with LangChain, ChromaDB, Python, PyTorch, TensorFlow, Django, Flask, FastAPI. Contact: ${PERSON_EMAIL}`,
+  description = `${PERSON_NAME} - AI Engineer specializing in LLM applications, Retrieval-Augmented Generation (RAG) systems, and conversational AI solutions. Experienced with LangChain, ChromaDB, Python, PyTorch, TensorFlow, NumPy, Pandas, FastAPI. Contact: ${PERSON_EMAIL}`,
   keywords = "Jatin Jain, jainjatin07, Jatin Jain portfolio, Jatin Jain AI Engineer, Jatin Jain LLM, Jatin Jain RAG, Jatin Jain GitHub, Jatin Jain LinkedIn, Jatin Jain Instagram, Jatin Jain resume, Jatin Jain contact, AI Engineer India, LLM Developer, RAG Systems Engineer, LangChain Developer, Generative AI Engineer, Python AI Intern",
   canonicalPath = "/",
   ogType = "website",

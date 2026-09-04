@@ -1,6 +1,6 @@
 import { motion } from "framer-motion"
 import { FaPython, FaJava, FaDatabase, FaGitAlt, FaGithub, FaBrain } from "react-icons/fa"
-import { SiC, SiCplusplus, SiPytorch, SiTensorflow, SiScikitlearn, SiDjango, SiFlask, SiFastapi, SiMysql, SiZapier, SiN8N } from "react-icons/si"
+import { SiC, SiCplusplus, SiPytorch, SiTensorflow, SiScikitlearn, SiNumpy, SiPandas, SiFastapi, SiMysql, SiZapier, SiN8N } from "react-icons/si"
 import { BiNetworkChart } from "react-icons/bi"
 
 const skillCategories = [
@@ -11,8 +11,8 @@ const skillCategories = [
       { name: "PyTorch", icon: <SiPytorch size={36} /> },
       { name: "TensorFlow", icon: <SiTensorflow size={36} /> },
       { name: "Scikit-learn", icon: <SiScikitlearn size={36} /> },
-      { name: "Django", icon: <SiDjango size={36} /> },
-      { name: "Flask", icon: <SiFlask size={36} /> },
+      { name: "NumPy", icon: <SiNumpy size={36} /> },
+      { name: "Pandas", icon: <SiPandas size={36} /> },
       { name: "FastAPI", icon: <SiFastapi size={36} /> },
     ]
   },

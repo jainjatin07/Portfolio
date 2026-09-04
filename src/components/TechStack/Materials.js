@@ -60,17 +60,14 @@ const SVG_LOGOS = {
     <path d="M54 14L24 56h26l-6 30 36-44H54L54 14z" fill="#FFFFFF"/>
   </svg>`,
 
-  Flask: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <path d="M42 12h16v18l22 38c4 7-1 14-7 14H27c-6 0-11-7-7-14l22-38V12z" fill="none" stroke="#1A1A1A" stroke-width="7" stroke-linejoin="round"/>
-    <path d="M42 12h16v8l8 14H34l8-14V12z" fill="#1A1A1A" opacity="0.12"/>
-    <circle cx="38" cy="62" r="4" fill="#4FC3F7" opacity="0.7"/>
-    <circle cx="56" cy="72" r="3" fill="#4FC3F7" opacity="0.5"/>
-    <text x="50" y="94" font-family="Arial, sans-serif" font-size="12" fill="#1A1A1A" text-anchor="middle" font-style="italic">Flask</text>
+  NumPy: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" rx="14" fill="#013243"/>
+    <text x="50" y="60" font-family="Arial, sans-serif" font-weight="bold" font-size="22" fill="#4DABCF" text-anchor="middle">NumPy</text>
   </svg>`,
 
-  django: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <rect width="100" height="100" rx="8" fill="#092E20"/>
-    <text x="50" y="62" font-family="Georgia, serif" font-weight="bold" font-size="30" fill="#44B78B" text-anchor="middle">django</text>
+  Pandas: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <rect width="100" height="100" rx="14" fill="#130754"/>
+    <text x="50" y="60" font-family="Arial, sans-serif" font-weight="bold" font-size="22" fill="#E70488" text-anchor="middle">pandas</text>
   </svg>`,
 
   MongoDB: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">

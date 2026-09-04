@@ -35,7 +35,7 @@ export default function About() {
             I’m an <span className="font-medium text-black">AI Engineer and Python Developer</span> with hands-on experience across <span className="font-medium text-black">Artificial Intelligence, Machine Learning, Deep Learning, Generative AI, NLP, Computer Vision, and software development</span>. I enjoy building intelligent applications that combine strong engineering fundamentals with practical AI capabilities.
           </motion.p>
           <motion.p {...fadeIn("up", 0.3)} className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-4 font-light leading-relaxed">
-            My technical experience includes <span className="font-medium text-black">Python, FastAPI, Flask, Django, SQL, PostgreSQL, MySQL, LangChain, LangGraph, RAG, LLMs, vector databases, machine learning frameworks, and modern web technologies</span>. I have worked on projects involving <span className="font-medium text-black">AI assistants, conversational AI, document intelligence, multi-agent systems, computer vision, predictive modeling, and full-stack applications</span>.
+            My technical experience includes <span className="font-medium text-black">Python, NumPy, Pandas, FastAPI, SQL, PostgreSQL, MySQL, LangChain, LangGraph, RAG, LLMs, vector databases, machine learning frameworks, and modern web technologies</span>. I have worked on projects involving <span className="font-medium text-black">AI assistants, conversational AI, document intelligence, multi-agent systems, computer vision, predictive modeling, and full-stack applications</span>.
           </motion.p>
           <motion.p {...fadeIn("up", 0.4)} className="text-[#71717A] text-sm/6 lg:text-base mt-3 lg:mt-4 font-light leading-relaxed">
             Beyond technical skills, I bring a <span className="font-medium text-black">problem-solving mindset, adaptability, curiosity, attention to detail, and a willingness to continuously learn new technologies</span>. I enjoy breaking complex problems into manageable solutions, experimenting with new ideas, and turning concepts into working applications.
@@ -61,13 +61,13 @@ export default function About() {
           </div>
           <ul className="space-y-2 mt-4 text-sm text-[#71717A] font-light list-disc pl-5 leading-relaxed">
             <li>Enhanced intent-recognition reliability in an NLP chatbot module through text preprocessing and model retraining.</li>
-            <li>Developed and validated REST APIs using Django, supporting backend integration and application workflows.</li>
+            <li>Developed and validated REST APIs using FastAPI & Python, supporting backend integration and application workflows.</li>
             <li>Improved machine learning model performance through preprocessing, hyperparameter tuning, and evaluation benchmarking.</li>
             <li>Authored technical documentation and test cases, improving software quality and deployment readiness.</li>
             <li>Built Python-based automation applications, including a virtual assistant and productivity tools.</li>
           </ul>
           <div className="flex flex-wrap gap-2 mt-5 pt-4 border-t border-black/5">
-            {["Python", "Django", "Scikit-learn", "NLP", "Machine Learning", "Deep Learning", "Git", "SQL"].map((tech) => (
+            {["Python", "NumPy", "Pandas", "Scikit-learn", "NLP", "Machine Learning", "Deep Learning", "Git", "SQL"].map((tech) => (
               <span key={tech} className="px-2.5 py-1 text-xs bg-black/[0.04] text-black/70 rounded-md font-light">
                 {tech}
               </span>

@@ -39,7 +39,7 @@ const projects = [
     category: "Computer Vision (Lead Developer)", 
     description: "Facial-recognition attendance system automating student identification, attendance logging, and report generation from classroom images using OpenCV and Dlib.", 
     features: ["Face Detection & Feature Extraction", "Student Identification", "Automated Attendance Logs", "Report Generation"], 
-    tech: ["Python", "OpenCV", "Dlib", "Flask", "MySQL"], 
+    tech: ["Python", "OpenCV", "Dlib", "NumPy", "MySQL"], 
     codeUrl: "https://github.com/jainjatin07/Junovision" 
   }
 ]
