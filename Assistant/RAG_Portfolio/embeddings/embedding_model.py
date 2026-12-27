@@ -1,9 +1,9 @@
 import os
 
 from dotenv import load_dotenv
-from langchain_mistralai import MistralAIEmbeddings
+from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
-from config import MISTRAL_EMBEDDING_MODEL
+from config import GEMINI_EMBEDDING_MODEL
 
 
 load_dotenv()
@@ -18,17 +18,18 @@ class EmbeddingModel:
         if EmbeddingModel._model is None:
 
             api_key = os.getenv(
-                "MISTRAL_API_KEY"
+                "GEMINI_API_KEY"
             )
 
             if not api_key:
                 raise ValueError(
-                    "MISTRAL_API_KEY is not configured."
+                    "GEMINI_API_KEY is not configured."
                 )
 
-            EmbeddingModel._model = MistralAIEmbeddings(
-                model=MISTRAL_EMBEDDING_MODEL,
-                api_key=api_key
+            EmbeddingModel._model = GoogleGenerativeAIEmbeddings(
+                model=GEMINI_EMBEDDING_MODEL,
+                google_api_key=api_key,
+                output_dimensionality=768
             )
 
     def get_model(self):
