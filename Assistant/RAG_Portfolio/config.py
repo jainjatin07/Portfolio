@@ -15,9 +15,7 @@ VECTORSTORE_PATH = "vectorstore_no_chunking"
 # MODELS
 # ============================================================
 
-MISTRAL_EMBEDDING_MODEL = "mistral-embed"
-
-MISTRAL_MODEL = "codestral-2508"
+GEMINI_EMBEDDING_MODEL = "gemini-embedding-2"
 
 TEMPERATURE = 0.0
 
