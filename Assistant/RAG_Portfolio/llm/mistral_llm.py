@@ -1,10 +1,10 @@
 import os
 
 from dotenv import load_dotenv
-from langchain_mistralai import ChatMistralAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 
 from config import (
-    MISTRAL_MODEL,
+    GEMINI_MODEL,
     TEMPERATURE
 )
 
@@ -12,29 +12,35 @@ from config import (
 load_dotenv()
 
 
-class MistralLLM:
+class GeminiLLM:
 
     _llm = None
 
     def __init__(self):
 
-        if MistralLLM._llm is None:
+        if GeminiLLM._llm is None:
 
             api_key = os.getenv(
-                "MISTRAL_API_KEY"
+                "GEMINI_API_KEY"
             )
 
             if not api_key:
                 raise ValueError(
-                    "MISTRAL_API_KEY is not configured."
+                    "GEMINI_API_KEY is not configured."
                 )
 
-            MistralLLM._llm = ChatMistralAI(
-                model=MISTRAL_MODEL,
+            GeminiLLM._llm = ChatGoogleGenerativeAI(
+                model=GEMINI_MODEL,
                 temperature=TEMPERATURE,
-                api_key=api_key
+                api_key=api_key,
+                max_retries=2,
+                timeout=30
             )
 
     def get_llm(self):
 
-        return MistralLLM._llm
+        return GeminiLLM._llm
+
+
+# Backward compatibility with existing imports
+MistralLLM = GeminiLLM
