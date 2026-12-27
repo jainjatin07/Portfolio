@@ -15,9 +15,12 @@ VECTORSTORE_PATH = "vectorstore_no_chunking"
 # MODELS
 # ============================================================
 
+# Gemini Configuration
+GEMINI_MODEL = "gemini-4-hydrogen"
 GEMINI_EMBEDDING_MODEL = "gemini-embedding-2"
 
-TEMPERATURE = 0.0
+TEMPERATURE = 0.2
+
 
 
 # ============================================================
